@@ -31,9 +31,12 @@ import AdminCompanies from './pages/admin/AdminCompanies';
 import AdminApplications from './pages/admin/AdminApplications';
 import AdminReports from './pages/admin/AdminReports';
 
+import { ThemeProvider } from './context/ThemeContext';
+
 function App() {
   return (
-    <Router>
+    <ThemeProvider>
+      <Router>
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Home />} />
@@ -63,6 +66,7 @@ function App() {
             <Route path="companies" element={<AdminCompanies />} />
             <Route path="jobs" element={<ManageJobs />} />
             <Route path="jobs/new" element={<AdminPostJob />} />
+            <Route path="jobs/:id/edit" element={<AdminPostJob />} />
             <Route path="applications" element={<AdminApplications />} />
             <Route path="analytics" element={<AdminAnalytics />} />
             <Route path="reports" element={<AdminReports />} />
@@ -74,6 +78,7 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
+    </ThemeProvider>
   );
 }
 

@@ -18,10 +18,10 @@ class Job(models.Model):
 class JobApplication(models.Model):
     STATUS_CHOICES = (
         ('Applied', 'Applied'),
-        ('Shortlisted', 'Shortlisted'),
+        ('Screening', 'Screening'),
         ('Interview', 'Interview'),
         ('Rejected', 'Rejected'),
-        ('Accepted', 'Accepted'),
+        ('Offer', 'Offer'),
     )
     job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='applications')
     student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='job_applications')
@@ -29,6 +29,7 @@ class JobApplication(models.Model):
     applied_at = models.DateTimeField(auto_now_add=True)
     cover_letter = models.TextField(blank=True, null=True)
     resume = models.FileField(upload_to='resumes/', blank=True, null=True)
+    offer_letter = models.FileField(upload_to='offer_letters/', blank=True, null=True)
 
     class Meta:
         unique_together = ('job', 'student')

@@ -1,14 +1,35 @@
 import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { Search, Bell, Moon, Sun } from 'lucide-react';
 import AdminSidebar from './AdminSidebar';
 
+import { useTheme } from '../../context/ThemeContext';
+import NotificationBell from '../common/NotificationBell';
+
 const AdminLayout = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-    const [darkMode, setDarkMode] = useState(false);
+    const { theme, toggleTheme } = useTheme();
+    const [search, setSearch] = useState('');
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const handleSearch = (e) => {
+        if (e.key === 'Enter') {
+            const currentPath = location.pathname;
+            let targetPath = '/admin/applications';
+            
+            if (currentPath.includes('/admin/students')) {
+                targetPath = '/admin/students';
+            } else if (currentPath.includes('/admin/jobs')) {
+                targetPath = '/admin/jobs';
+            }
+            
+            navigate(`${targetPath}?q=${encodeURIComponent(search)}`);
+        }
+    };
 
     return (
-        <div className="flex h-screen bg-gray-50 overflow-hidden">
+        <div className="flex h-screen bg-gray-50 dark:bg-gray-950 overflow-hidden transition-colors duration-300">
             {/* Sidebar */}
             <AdminSidebar isOpen={isSidebarOpen} toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
 
@@ -16,14 +37,17 @@ const AdminLayout = () => {
             <div className="flex-1 flex flex-col overflow-hidden min-w-0">
 
                 {/* Top Header */}
-                <header className="h-[72px] bg-white border-b border-gray-100 flex items-center justify-between px-6 gap-4 flex-shrink-0">
+                <header className="h-[72px] bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between px-6 gap-4 flex-shrink-0 transition-colors">
                     {/* Search */}
-                    <div className="relative flex-1 max-w-md">
-                        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <div className="relative flex-1 max-w-md text-gray-400">
+                        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2" />
                         <input
                             type="text"
                             placeholder="Search students, jobs, companies..."
-                            className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 placeholder-gray-400 outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100 transition-all"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            onKeyDown={handleSearch}
+                            className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 placeholder-gray-400 outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/30 transition-all font-sans"
                         />
                     </div>
 
@@ -31,20 +55,19 @@ const AdminLayout = () => {
                     <div className="flex items-center gap-3">
                         {/* Dark mode toggle */}
                         <button
-                            onClick={() => setDarkMode(!darkMode)}
-                            className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-500 hover:text-indigo-600 hover:border-indigo-200 transition-all"
+                            onClick={toggleTheme}
+                            className="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:text-indigo-600 hover:border-indigo-200 dark:hover:border-indigo-900 transition-all"
+                            title={theme === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}
                         >
-                            {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+                            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
                         </button>
 
                         {/* Notifications */}
-                        <button className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-500 hover:text-indigo-600 hover:border-indigo-200 transition-all relative">
-                            <Bell size={18} />
-                            <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
-                        </button>
+                        <NotificationBell />
 
                         {/* Divider */}
-                        <div className="w-px h-8 bg-gray-200" />
+                        <div className="w-px h-8 bg-gray-200 dark:bg-gray-700" />
+
 
                         {/* Admin Avatar */}
                         <div className="flex items-center gap-3 cursor-pointer">
@@ -60,7 +83,7 @@ const AdminLayout = () => {
                 </header>
 
                 {/* Page Content */}
-                <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50">
+                <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 dark:bg-gray-950 transition-colors duration-300">
                     <Outlet />
                 </main>
             </div>

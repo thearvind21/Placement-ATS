@@ -2,10 +2,12 @@ import { useState, useEffect, useMemo } from 'react';
 import {
     Search, Filter, ChevronDown, ChevronUp, Eye, XCircle, X,
     Briefcase, Calendar, Award, CheckCircle, Clock, ArrowRight,
-    MapPin, DollarSign, AlertTriangle
+    MapPin, IndianRupee, AlertTriangle, Upload
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
+import { useTheme } from '../context/ThemeContext';
+
 
 // ─── Mock Data ────────────────────────────────────────────────
 const applicationsData = [
@@ -17,7 +19,7 @@ const applicationsData = [
         status: 'Interview',
         logo: 'https://logo.clearbit.com/google.com',
         location: 'Mountain View, CA',
-        salary: '$120k – $150k',
+        salary: '₹120k – ₹150k',
         timeline: [
             { step: 'Applied', date: 'Oct 20', done: true },
             { step: 'Screening', date: 'Oct 22', done: true },
@@ -33,7 +35,7 @@ const applicationsData = [
         status: 'Applied',
         logo: 'https://logo.clearbit.com/microsoft.com',
         location: 'Redmond, WA',
-        salary: '$115k – $140k',
+        salary: '₹115k – ₹140k',
         timeline: [
             { step: 'Applied', date: 'Oct 18', done: true, current: true },
             { step: 'Screening', date: 'Pending', done: false },
@@ -49,7 +51,7 @@ const applicationsData = [
         status: 'Rejected',
         logo: 'https://logo.clearbit.com/netflix.com',
         location: 'Los Gatos, CA',
-        salary: '$180k+',
+        salary: '₹180k+',
         timeline: [
             { step: 'Applied', date: 'Sep 15', done: true },
             { step: 'Screening', date: 'Sep 20', done: true },
@@ -65,7 +67,7 @@ const applicationsData = [
         status: 'Screening',
         logo: 'https://logo.clearbit.com/amazon.com',
         location: 'Seattle, WA',
-        salary: '$130k – $160k',
+        salary: '₹130k – ₹160k',
         timeline: [
             { step: 'Applied', date: 'Oct 26', done: true },
             { step: 'Screening', date: 'Oct 28', done: true, current: true },
@@ -81,7 +83,7 @@ const applicationsData = [
         status: 'Applied',
         logo: 'https://logo.clearbit.com/meta.com',
         location: 'Menlo Park, CA',
-        salary: '$140k – $170k',
+        salary: '₹140k – ₹170k',
         timeline: [
             { step: 'Applied', date: 'Oct 28', done: true, current: true },
             { step: 'Screening', date: 'Pending', done: false },
@@ -97,7 +99,7 @@ const applicationsData = [
         status: 'Offer',
         logo: 'https://logo.clearbit.com/spotify.com',
         location: 'New York, NY',
-        salary: '$125k – $155k',
+        salary: '₹125k – ₹155k',
         timeline: [
             { step: 'Applied', date: 'Oct 10', done: true },
             { step: 'Screening', date: 'Oct 15', done: true },
@@ -113,7 +115,7 @@ const applicationsData = [
         status: 'Interview',
         logo: 'https://logo.clearbit.com/apple.com',
         location: 'Cupertino, CA',
-        salary: '$135k – $165k',
+        salary: '₹135k – ₹165k',
         timeline: [
             { step: 'Applied', date: 'Oct 05', done: true },
             { step: 'Screening', date: 'Oct 10', done: true },
@@ -129,7 +131,7 @@ const applicationsData = [
         status: 'Screening',
         logo: 'https://logo.clearbit.com/stripe.com',
         location: 'San Francisco, CA',
-        salary: '$145k – $175k',
+        salary: '₹145k – ₹175k',
         timeline: [
             { step: 'Applied', date: 'Sep 28', done: true },
             { step: 'Screening', date: 'Oct 03', done: true, current: true },
@@ -165,15 +167,15 @@ const SummaryCard = ({ title, value, icon: Icon, gradient, iconBg }) => (
     <motion.div
         whileHover={{ y: -4, boxShadow: '0 12px 24px -8px rgba(0,0,0,0.10)' }}
         transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-        className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm relative overflow-hidden"
+        className="bg-white dark:bg-gray-900 rounded-2xl p-6 border border-gray-100 dark:border-gray-800 shadow-sm relative overflow-hidden"
     >
         {/* Subtle gradient accent */}
         <div className={`absolute -top-8 -right-8 w-28 h-28 rounded-full opacity-20 ${gradient}`} />
 
         <div className="relative flex items-start justify-between">
             <div>
-                <p className="text-sm font-medium text-gray-400 mb-1">{title}</p>
-                <h3 className="text-3xl font-extrabold text-gray-800">{value}</h3>
+                <p className="text-sm font-medium text-gray-400 dark:text-gray-500 mb-1">{title}</p>
+                <h3 className="text-3xl font-extrabold text-gray-800 dark:text-white">{value}</h3>
             </div>
             <div className={`p-3 rounded-xl ${iconBg}`}>
                 <Icon size={22} strokeWidth={2.2} />
@@ -182,11 +184,12 @@ const SummaryCard = ({ title, value, icon: Icon, gradient, iconBg }) => (
     </motion.div>
 );
 
+
 /* Status Badge */
 const StatusBadge = ({ status }) => {
     const s = STATUS_STYLES[status] || STATUS_STYLES.Applied;
     return (
-        <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border ${s.bg} ${s.text} ${s.border}`}>
+        <span className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border transition-colors ${s.bg} ${s.text} ${s.border} dark:bg-opacity-10 dark:border-opacity-20`}>
             <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
             {status}
         </span>
@@ -196,21 +199,22 @@ const StatusBadge = ({ status }) => {
 /* Custom Select Dropdown */
 const SelectDropdown = ({ label, value, onChange, options, icon: Icon }) => (
     <div className="relative">
-        <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-600 hover:border-indigo-300 transition-colors cursor-pointer shadow-sm">
+        <div className="flex items-center gap-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors cursor-pointer shadow-sm">
             {Icon && <Icon size={15} className="text-gray-400" />}
             <select
                 value={value}
                 onChange={onChange}
-                className="bg-transparent border-none outline-none cursor-pointer appearance-none pr-5 text-sm font-medium text-gray-600"
+                className="bg-transparent border-none outline-none cursor-pointer appearance-none pr-5 text-sm font-bold text-gray-600 dark:text-gray-300"
             >
                 {options.map(opt => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    <option key={opt.value} value={opt.value} className="bg-white dark:bg-gray-900">{opt.label}</option>
                 ))}
             </select>
             <ChevronDown size={14} className="text-gray-400 absolute right-3 pointer-events-none" />
         </div>
     </div>
 );
+
 
 /* Progress Stepper */
 const ProgressStepper = ({ timeline }) => {
@@ -295,6 +299,7 @@ const WithdrawButton = ({ onConfirm }) => {
 
 // ─── Main Component ───────────────────────────────────────────
 const Applications = () => {
+    const { theme } = useTheme();
     const [apps, setApps] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
@@ -303,35 +308,49 @@ const Applications = () => {
     const [dateFilter, setDateFilter] = useState('All');
     const [expandedId, setExpandedId] = useState(null);
 
-    useEffect(() => {
-        const fetchApplications = async () => {
-            try {
-                const res = await api.get('/student/applications/');
-                const formattedApps = res.data.map(a => ({
+    const fetchApplications = async (isPoll = false) => {
+        if (!isPoll) setLoading(true);
+        try {
+            const res = await api.get('/student/applications/');
+            const formattedApps = res.data.map(a => {
+                // Ensure salary doesn't have dollar signs and uses Rupee
+                let salary = a.job_details?.salary || 'Not Disclosed';
+                if (typeof salary === 'string') {
+                    salary = salary.replace(/\$/g, '₹');
+                }
+
+                return {
                     id: a.id,
                     company: a.job_details?.company_name || 'Placement Company',
                     role: a.job_details?.title || 'Job Role',
                     date: a.applied_at,
                     status: a.status,
-                    logo: 'https://logo.clearbit.com/tcs.com', // placeholder
+                    logo: null,
                     location: a.job_details?.location || 'Remote',
-                    salary: a.job_details?.salary || 'Not Disclosed',
+                    salary: salary,
+                    offer_letter: a.offer_letter,
                     timeline: [
                         { step: 'Applied', date: new Date(a.applied_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), done: true, current: a.status === 'Applied' },
-                        { step: 'Screening', date: 'Pending', done: ['Screening', 'Interview', 'Accepted', 'Rejected'].includes(a.status), current: a.status === 'Screening' },
-                        { step: 'Interview', date: 'Pending', done: ['Interview', 'Accepted', 'Rejected'].includes(a.status), current: a.status === 'Interview' },
-                        { step: 'Offer', date: 'Pending', done: a.status === 'Accepted', current: a.status === 'Accepted', failed: a.status === 'Rejected' },
+                        { step: 'Screening', date: 'Pending', done: ['Screening', 'Interview', 'Offer', 'Rejected'].includes(a.status), current: a.status === 'Screening' },
+                        { step: 'Interview', date: 'Pending', done: ['Interview', 'Offer', 'Rejected'].includes(a.status), current: a.status === 'Interview' },
+                        { step: 'Offer', date: 'Pending', done: a.status === 'Offer', current: a.status === 'Offer', failed: a.status === 'Rejected' },
                     ]
-                }));
-                setApps(formattedApps);
-            } catch (error) {
-                console.error("Failed to fetch applications:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
+                };
+            });
+            setApps(formattedApps);
+        } catch (error) {
+            console.error("Failed to fetch applications:", error);
+        } finally {
+            if (!isPoll) setLoading(false);
+        }
+    };
+
+    useEffect(() => {
         fetchApplications();
+        const interval = setInterval(() => fetchApplications(true), 10000);
+        return () => clearInterval(interval);
     }, []);
+
 
     // Unique companies for filter
     const companies = useMemo(() => {
@@ -378,12 +397,12 @@ const Applications = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50/30 p-6 md:p-8 font-sans">
+        <div className="min-h-screen bg-gray-50/30 dark:bg-gray-950 p-6 md:p-8 font-sans transition-colors duration-300">
 
             {/* ── Header ── */}
             <div className="mb-8">
-                <h1 className="text-3xl font-bold text-gray-900 mb-1">My Applications</h1>
-                <p className="text-gray-500 font-medium">Track and manage all your job applications in one place</p>
+                <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">My Applications</h1>
+                <p className="text-gray-500 dark:text-gray-400 font-medium">Track and manage all your job applications in one place</p>
             </div>
 
             {/* ── Summary Cards ── */}
@@ -393,33 +412,34 @@ const Applications = () => {
                     value={stats.total}
                     icon={Briefcase}
                     gradient="bg-gradient-to-br from-indigo-400 to-blue-400"
-                    iconBg="bg-indigo-50 text-indigo-600"
+                    iconBg="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
                 />
                 <SummaryCard
                     title="Interviews Scheduled"
                     value={stats.interviews}
                     icon={Calendar}
                     gradient="bg-gradient-to-br from-orange-400 to-amber-400"
-                    iconBg="bg-orange-50 text-orange-600"
+                    iconBg="bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400"
                 />
                 <SummaryCard
                     title="Offers Received"
                     value={stats.offers}
                     icon={Award}
                     gradient="bg-gradient-to-br from-emerald-400 to-green-400"
-                    iconBg="bg-green-50 text-green-600"
+                    iconBg="bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400"
                 />
                 <SummaryCard
                     title="Rejected"
                     value={stats.rejected}
                     icon={XCircle}
                     gradient="bg-gradient-to-br from-red-400 to-rose-400"
-                    iconBg="bg-red-50 text-red-600"
+                    iconBg="bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400"
                 />
             </div>
 
+
             {/* ── Search & Filters Toolbar ── */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 mb-6">
+            <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-4 mb-6">
                 <div className="flex flex-col lg:flex-row items-start lg:items-center gap-4">
 
                     {/* Search */}
@@ -430,7 +450,7 @@ const Applications = () => {
                             placeholder="Search by job title or company..."
                             value={searchQuery}
                             onChange={e => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 placeholder-gray-400 outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100 transition-all"
+                            className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-bold text-gray-700 dark:text-gray-200 placeholder-gray-400 outline-none focus:border-indigo-300 dark:focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/30 transition-all"
                         />
                     </div>
 
@@ -474,10 +494,10 @@ const Applications = () => {
             </div>
 
             {/* ── Applications Table ── */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
 
                 {/* Table Header */}
-                <div className="hidden md:grid grid-cols-[56px_1.8fr_1fr_1fr_0.9fr_0.9fr_0.8fr_1.1fr] gap-4 px-6 py-3.5 bg-gray-50/80 border-b border-gray-100 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                <div className="hidden md:grid grid-cols-[56px_1.8fr_1fr_1fr_0.9fr_0.9fr_0.8fr_1.1fr] gap-4 px-6 py-3.5 bg-gray-50/80 dark:bg-gray-800/50 border-b border-gray-100 dark:border-gray-800 text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
                     <span></span>
                     <span>Job Title</span>
                     <span>Company</span>
@@ -490,12 +510,12 @@ const Applications = () => {
 
                 {/* Table Rows */}
                 {loading ? (
-                    <div className="py-16 text-center text-gray-400 font-medium">
+                    <div className="py-16 text-center text-gray-400 dark:text-gray-500 font-medium italic">
                         Loading applications...
                     </div>
                 ) : filtered.length === 0 ? (
-                    <div className="py-16 text-center text-gray-400 font-medium">
-                        <Search size={40} className="mx-auto mb-3 text-gray-300" />
+                    <div className="py-16 text-center text-gray-400 dark:text-gray-500 font-medium">
+                        <Search size={40} className="mx-auto mb-3 text-gray-300 dark:text-gray-700" />
                         <p>No applications match your filters.</p>
                     </div>
                 ) : (
@@ -507,34 +527,47 @@ const Applications = () => {
                             initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -8 }}
-                            className="grid grid-cols-1 md:grid-cols-[56px_1.8fr_1fr_1fr_0.9fr_0.9fr_0.8fr_1.1fr] gap-4 px-6 py-4 border-b border-gray-50 hover:bg-indigo-50/30 transition-colors items-center group"
+                            className="grid grid-cols-1 md:grid-cols-[56px_1.8fr_1fr_1fr_0.9fr_0.9fr_0.8fr_1.1fr] gap-4 px-6 py-4 border-b border-gray-50 dark:border-gray-800 hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10 transition-colors items-center group"
                         >
                             {/* Logo */}
-                            <div className="w-10 h-10 bg-white rounded-xl border border-gray-100 flex items-center justify-center p-1.5 shadow-sm">
-                                <img src={app.logo} alt={app.company} className="w-full h-full object-contain rounded-md" />
+                            <div className="w-10 h-10 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 flex items-center justify-center overflow-hidden p-1.5 shadow-sm relative">
+                                {app.logo ? (
+                                    <img
+                                        src={app.logo}
+                                        alt={app.company}
+                                        className="w-full h-full object-contain rounded-md"
+                                        onError={(e) => {
+                                            e.target.style.display = 'none';
+                                            if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex';
+                                        }}
+                                    />
+                                ) : null}
+                                <span className={`w-full h-full bg-indigo-50 dark:bg-indigo-900/40 items-center justify-center text-indigo-600 dark:text-indigo-300 font-bold text-xs ${app.logo ? 'hidden' : 'flex'}`}>
+                                    {app.company.charAt(0).toUpperCase()}
+                                </span>
                             </div>
 
                             {/* Job Title */}
                             <div>
-                                <h4 className="font-semibold text-gray-800 text-sm">{app.role}</h4>
+                                <h4 className="font-bold text-gray-800 dark:text-gray-100 text-sm">{app.role}</h4>
                                 <span className="text-xs text-gray-400 md:hidden">{app.company}</span>
                             </div>
 
                             {/* Company */}
-                            <span className="hidden md:block text-sm font-medium text-gray-600">{app.company}</span>
+                            <span className="hidden md:block text-sm font-bold text-gray-600 dark:text-gray-400">{app.company}</span>
 
                             {/* Location */}
-                            <span className="hidden md:flex items-center gap-1 text-sm text-gray-500">
-                                <MapPin size={13} className="text-gray-400" />{app.location}
+                            <span className="hidden md:flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400 font-medium">
+                                <MapPin size={13} className="text-gray-400 dark:text-gray-500" />{app.location}
                             </span>
 
                             {/* Salary */}
-                            <span className="hidden md:flex items-center gap-1 text-sm font-medium text-gray-600">
-                                <DollarSign size={13} className="text-gray-400" />{app.salary}
+                            <span className="hidden md:flex items-center gap-1 text-sm font-bold text-gray-600 dark:text-gray-300">
+                                <IndianRupee size={13} className="text-gray-400 dark:text-gray-500" />{app.salary}
                             </span>
 
                             {/* Applied Date */}
-                            <span className="hidden md:block text-sm text-gray-500">{formatDate(app.date)}</span>
+                            <span className="hidden md:block text-sm text-gray-500 dark:text-gray-400 font-medium">{formatDate(app.date)}</span>
 
                             {/* Status */}
                             <div>
@@ -545,15 +578,36 @@ const Applications = () => {
                             <div className="flex items-center justify-end gap-2">
                                 <button
                                     onClick={() => setExpandedId(expandedId === app.id ? null : app.id)}
-                                    className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100 transition-colors"
+                                    className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
                                 >
                                     <Eye size={13} />
                                     {expandedId === app.id ? 'Hide' : 'Details'}
                                     {expandedId === app.id ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                                 </button>
+                                {app.status === 'Offer' && (
+                                    app.offer_letter ? (
+                                        <a 
+                                            href={app.offer_letter}
+                                            download={`Offer_Letter_${app.company.replace(/\s+/g, '_')}.pdf`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex items-center gap-1.5 text-xs font-black px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all shadow-md shadow-green-500/20"
+                                        >
+                                            <Briefcase size={13} /> Offer Letter
+                                        </a>
+                                    ) : (
+                                        <button
+                                            onClick={() => alert('Offer letter not yet uploaded by admin.')}
+                                            className="flex items-center gap-1.5 text-xs font-black px-3 py-1.5 bg-gray-400 text-white rounded-lg cursor-not-allowed"
+                                        >
+                                            <Briefcase size={13} /> Offer Pending
+                                        </button>
+                                    )
+                                )}
                                 <WithdrawButton onConfirm={() => handleWithdraw(app.id)} />
                             </div>
                         </motion.div>
+
 
                         {/* Expanded Detail Panel */}
                         <AnimatePresence>
@@ -565,33 +619,33 @@ const Applications = () => {
                                     transition={{ duration: 0.25, ease: 'easeInOut' }}
                                     className="overflow-hidden border-b border-gray-100"
                                 >
-                                    <div className="px-6 py-6 bg-gradient-to-r from-indigo-50/40 via-white to-purple-50/40">
-                                        <h5 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-4 flex items-center gap-2">
-                                            <ArrowRight size={13} /> Application Progress
+                                    <div className="px-6 py-8 bg-gradient-to-r from-indigo-50/40 via-white to-purple-50/40 dark:from-indigo-950/20 dark:via-gray-900 dark:to-purple-950/20">
+                                        <h5 className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-6 flex items-center gap-2">
+                                            <ArrowRight size={13} className="text-indigo-500" /> Application Journey
                                         </h5>
                                         <ProgressStepper timeline={app.timeline} />
 
                                         {/* Extra info */}
-                                        <div className="flex flex-wrap gap-6 mt-6 pt-5 border-t border-gray-100">
-                                            <div>
-                                                <span className="text-[11px] uppercase font-bold text-gray-400 tracking-wider">Role</span>
-                                                <p className="text-sm font-semibold text-gray-700 mt-0.5">{app.role}</p>
+                                        <div className="flex flex-wrap gap-8 mt-10 pt-8 border-t border-gray-100 dark:border-gray-800">
+                                            <div className="space-y-1">
+                                                <span className="text-[10px] uppercase font-black text-gray-400 dark:text-gray-600 tracking-widest">Role</span>
+                                                <p className="text-sm font-bold text-gray-700 dark:text-gray-300">{app.role}</p>
                                             </div>
-                                            <div>
-                                                <span className="text-[11px] uppercase font-bold text-gray-400 tracking-wider">Company</span>
-                                                <p className="text-sm font-semibold text-gray-700 mt-0.5">{app.company}</p>
+                                            <div className="space-y-1">
+                                                <span className="text-[10px] uppercase font-black text-gray-400 dark:text-gray-600 tracking-widest">Company</span>
+                                                <p className="text-sm font-bold text-gray-700 dark:text-gray-300">{app.company}</p>
                                             </div>
-                                            <div>
-                                                <span className="text-[11px] uppercase font-bold text-gray-400 tracking-wider">Location</span>
-                                                <p className="text-sm font-semibold text-gray-700 mt-0.5">{app.location}</p>
+                                            <div className="space-y-1">
+                                                <span className="text-[10px] uppercase font-black text-gray-400 dark:text-gray-600 tracking-widest">Location</span>
+                                                <p className="text-sm font-bold text-gray-700 dark:text-gray-300">{app.location}</p>
                                             </div>
-                                            <div>
-                                                <span className="text-[11px] uppercase font-bold text-gray-400 tracking-wider">Salary Range</span>
-                                                <p className="text-sm font-semibold text-gray-700 mt-0.5">{app.salary}</p>
+                                            <div className="space-y-1">
+                                                <span className="text-[10px] uppercase font-black text-gray-400 dark:text-gray-600 tracking-widest">Compensation</span>
+                                                <p className="text-sm font-bold text-gray-700 dark:text-gray-300">{app.salary}</p>
                                             </div>
-                                            <div>
-                                                <span className="text-[11px] uppercase font-bold text-gray-400 tracking-wider">Applied On</span>
-                                                <p className="text-sm font-semibold text-gray-700 mt-0.5">{formatDate(app.date)}</p>
+                                            <div className="space-y-1">
+                                                <span className="text-[10px] uppercase font-black text-gray-400 dark:text-gray-600 tracking-widest">Applied On</span>
+                                                <p className="text-sm font-bold text-gray-700 dark:text-gray-300">{formatDate(app.date)}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -603,11 +657,12 @@ const Applications = () => {
             </div>
 
             {/* Results count footer */}
-            <div className="mt-4 text-center">
-                <span className="text-xs text-gray-400 font-medium">
-                    Showing {filtered.length} of {apps.length} applications
+            <div className="mt-6 text-center">
+                <span className="text-xs text-gray-400 dark:text-gray-600 font-bold tracking-wide">
+                    SHOWING {filtered.length} OF {apps.length} APPLICATIONS
                 </span>
             </div>
+
         </div>
     );
 };

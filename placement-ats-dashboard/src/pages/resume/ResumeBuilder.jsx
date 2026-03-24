@@ -13,6 +13,10 @@ import {
     mockProfileData
 } from './ResumeUtils';
 import LivePreview from './LivePreview';
+import api from '../../services/api';
+import { jsPDF } from 'jspdf';
+import html2canvas from 'html2canvas';
+import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } from 'docx';
 
 const stepIcons = [User, GraduationCap, Zap, Briefcase, Code2, Award, FileCheck];
 
@@ -26,6 +30,9 @@ const ResumeBuilder = () => {
     const [dragIdx, setDragIdx] = useState(null);
     const [versions, setVersions] = useState([]);
     const [showVersions, setShowVersions] = useState(false);
+    const [isImporting, setIsImporting] = useState(false);
+    const [isExporting, setIsExporting] = useState(null);
+    const resumeRef = useRef(null);
 
     const atsScore = computeATS(resume);
     const completion = computeCompletion(resume);
@@ -48,18 +55,257 @@ const ResumeBuilder = () => {
     const restoreVersion = (v) => { setResume(v.data); setShowVersions(false); showToast('Version restored!'); };
 
     // Import from profile
-    const importProfile = () => {
-        const mp = mockProfileData;
-        setResume(r => ({
-            ...r,
-            personal: { ...mp.personal },
-            education: [...mp.education],
-            skills: [...mp.skills],
-            experience: mp.experience.map(e => ({ ...e })),
-            projects: mp.projects.map(p => ({ ...p })),
-            certifications: mp.certifications.map(c => ({ ...c })),
-        }));
-        showToast('Profile imported successfully!');
+    const importProfile = async () => {
+        setIsImporting(true);
+        try {
+            const res = await api.get('/student/profile/');
+            const p = res.data;
+            
+            setResume(r => ({
+                ...r,
+                personal: {
+                    ...r.personal,
+                    name: p.first_name || p.username || r.personal.name,
+                    email: p.email || r.personal.email,
+                    location: p.location || r.personal.location,
+                    summary: p.about || r.personal.summary,
+                    linkedin: p.social?.linkedin || r.personal.linkedin,
+                    github: p.social?.github || r.personal.github,
+                },
+                education: Array.isArray(p.education) ? p.education.map(e => ({
+                    id: e.id || Date.now() + Math.random(),
+                    college: e.college || '',
+                    degree: e.degree || '',
+                    branch: e.branch || '',
+                    cgpa: e.cgpa || '',
+                    startYear: e.startYear || '',
+                    endYear: e.endYear || ''
+                })) : r.education,
+                skills: Array.isArray(p.skills) ? p.skills.map(s => typeof s === 'string' ? s : s.name) : r.skills,
+                experience: Array.isArray(p.experience) ? p.experience.map(e => ({
+                    id: e.id || Date.now() + Math.random(),
+                    company: e.company || '',
+                    role: e.role || '',
+                    duration: e.duration || '',
+                    bullets: typeof e.responsibilities === 'string' ? e.responsibilities.split('\n').filter(Boolean) : []
+                })) : r.experience,
+                projects: Array.isArray(p.projects) ? p.projects.map(pr => ({
+                    id: pr.id || Date.now() + Math.random(),
+                    title: pr.title || '',
+                    description: pr.description || '',
+                    techStack: Array.isArray(pr.techStack) ? pr.techStack.join(', ') : (pr.techStack || ''),
+                    link: pr.github || pr.live || ''
+                })) : r.projects,
+                certifications: Array.isArray(p.achievements) ? p.achievements.map(c => ({
+                    id: c.id || Date.now() + Math.random(),
+                    title: c.title || '',
+                    issuer: c.issuer || '',
+                    date: c.date || ''
+                })) : r.certifications,
+            }));
+            showToast('Profile imported successfully!');
+        } catch (err) {
+            console.error('Import error:', err);
+            showToast('Failed to import profile.');
+        } finally {
+            setIsImporting(false);
+        }
+    };
+
+    // Export PDF
+    const downloadPDF = async () => {
+        if (!resumeRef.current) return;
+        setIsExporting('pdf');
+        try {
+            const element = resumeRef.current;
+            const canvas = await html2canvas(element, {
+                scale: 3, // High quality
+                useCORS: true,
+                logging: false,
+                backgroundColor: '#ffffff'
+            });
+            
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+            
+            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+            pdf.save(`${resume.personal.name || 'Resume'}_PlacementPro.pdf`);
+            showToast('PDF downloaded successfully!');
+        } catch (err) {
+            console.error('PDF error:', err);
+            showToast('Failed to generate PDF.');
+        } finally {
+            setIsExporting(null);
+        }
+    };
+
+    // Export DOCX
+    const downloadDOCX = async () => {
+        setIsExporting('docx');
+        try {
+            const isATS = resume.template === 'ats_pro';
+            const accentText = "2563EB"; // Blue from image
+            
+            const children = [
+                // Header
+                new Paragraph({
+                    text: resume.personal.name || 'Your Name',
+                    heading: HeadingLevel.HEADING_1,
+                    alignment: AlignmentType.CENTER,
+                    spacing: { after: 100 },
+                }),
+                new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: [
+                        new TextRun({ 
+                            text: `${resume.personal.phone || ''}   ${resume.personal.email || ''}   ${resume.personal.linkedin ? 'LinkedIn' : ''}   ${resume.personal.github ? 'GitHub' : ''}   ${resume.personal.location || ''}`, 
+                            size: 18 
+                        }),
+                    ],
+                    spacing: { after: 200 },
+                }),
+            ];
+
+            const sectionHeading = (text) => new Paragraph({
+                children: [
+                    new TextRun({ text: text.toUpperCase(), bold: true, color: isATS ? accentText : "000000", size: 22 }),
+                ],
+                border: {
+                    bottom: { color: "000000", space: 1, style: "single", size: 6 },
+                },
+                spacing: { before: 200, after: 100 },
+            });
+
+            // Summary
+            if (resume.personal.summary) {
+                children.push(sectionHeading("Summary"));
+                children.push(new Paragraph({ text: resume.personal.summary, spacing: { after: 200 } }));
+            }
+
+            // Education
+            if (resume.education.length > 0) {
+                children.push(sectionHeading("Education"));
+                resume.education.forEach(edu => {
+                    children.push(new Paragraph({
+                        children: [
+                            new TextRun({ text: edu.college, bold: true, size: 20 }),
+                            new TextRun({ text: `\t${isATS ? `CGPA: ${edu.cgpa}/10` : edu.startYear + ' – ' + edu.endYear}`, bold: isATS, break: 0 }),
+                        ],
+                        tabStops: [{ type: "right", position: 9000 }],
+                    }));
+                    children.push(new Paragraph({
+                        children: [
+                            new TextRun({ text: `${edu.degree}${edu.branch ? ' – ' + edu.branch : ''}`, italic: isATS, size: 18 }),
+                            new TextRun({ text: `\t${isATS ? edu.startYear + ' – ' + edu.endYear : ''}`, italic: isATS, break: 0 }),
+                        ],
+                        tabStops: [{ type: "right", position: 9000 }],
+                        spacing: { after: 100 },
+                    }));
+                });
+            }
+
+            // Experience / Internship
+            if (resume.experience.length > 0) {
+                children.push(sectionHeading(isATS ? "Internship" : "Experience"));
+                resume.experience.forEach(exp => {
+                    children.push(new Paragraph({
+                        children: [
+                            new TextRun({ text: exp.company, bold: true, size: 20 }),
+                            new TextRun({ text: `\t${exp.duration}`, bold: isATS, break: 0 }),
+                        ],
+                        tabStops: [{ type: "right", position: 9000 }],
+                    }));
+                    children.push(new Paragraph({
+                        children: [
+                            new TextRun({ text: exp.role, italic: isATS, bold: !isATS, size: 18 }),
+                        ],
+                        spacing: { after: 50 }
+                    }));
+                    (exp.bullets || []).forEach(bullet => {
+                        if (bullet) {
+                            children.push(new Paragraph({ 
+                                text: bullet, 
+                                bullet: { level: 0 },
+                                spacing: { before: 40 } 
+                            }));
+                        }
+                    });
+                    children.push(new Paragraph({ text: "", spacing: { after: 100 } }));
+                });
+            }
+
+            // Projects
+            if (resume.projects.length > 0) {
+                children.push(sectionHeading("Projects"));
+                resume.projects.forEach(proj => {
+                    children.push(new Paragraph({
+                        children: [
+                            new TextRun({ text: proj.title, bold: true, size: 20 }),
+                            new TextRun({ text: `\tLink`, bold: true, color: accentText, break: 0 }),
+                        ],
+                        tabStops: [{ type: "right", position: 9000 }],
+                    }));
+                    if (isATS) {
+                        children.push(new Paragraph({ text: proj.description.split('\n')[0], italic: true, size: 17 }));
+                        if (proj.techStack) {
+                            children.push(new Paragraph({ text: `• ${proj.techStack}`, size: 18 }));
+                        }
+                    } else {
+                        children.push(new Paragraph({ text: proj.description, size: 18 }));
+                    }
+                    children.push(new Paragraph({ text: "", spacing: { after: 100 } }));
+                });
+            }
+
+            // Achievements
+            if (resume.certifications.length > 0) {
+                children.push(sectionHeading(isATS ? "Achievements" : "Certifications"));
+                resume.certifications.forEach(cert => {
+                    children.push(new Paragraph({
+                        text: `${cert.title}${cert.issuer ? ' – ' + cert.issuer : ''} ${cert.date ? '(' + cert.date + ')' : ''}`,
+                        bullet: { level: 0 },
+                    }));
+                });
+            }
+
+            // Technical Skills
+            if (resume.skills.length > 0) {
+                children.push(sectionHeading(isATS ? "Technical Skills" : "Skills"));
+                if (isATS) {
+                    children.push(new Paragraph({
+                        children: [
+                            new TextRun({ text: "• Skills: ", bold: true }),
+                            new TextRun({ text: resume.skills.join(', ') }),
+                        ],
+                    }));
+                } else {
+                    children.push(new Paragraph({ text: resume.skills.join(', ') }));
+                }
+            }
+
+            const doc = new Document({
+                sections: [{
+                    properties: {},
+                    children: children,
+                }],
+            });
+
+            const blob = await Packer.toBlob(doc);
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${resume.personal.name || 'Resume'}_PlacementPro.docx`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            showToast('DOCX downloaded successfully!');
+        } catch (err) {
+            console.error('DOCX error:', err);
+            showToast('Failed to generate DOCX.');
+        } finally {
+            setIsExporting(null);
+        }
     };
 
     // AI features
@@ -179,9 +425,10 @@ const ResumeBuilder = () => {
                         <option value="">🎯 Target Role</option>
                         {targetRoles.map(r => <option key={r} value={r}>{r}</option>)}
                     </select>
-                    <button onClick={importProfile}
-                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors">
-                        <Upload size={13} /> Import from Profile
+                    <button onClick={importProfile} disabled={isImporting}
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors disabled:opacity-50">
+                        {isImporting ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
+                        Import from Profile
                     </button>
                 </div>
                 <div className="flex items-center gap-3">
@@ -194,12 +441,14 @@ const ResumeBuilder = () => {
                         className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-500 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
                         <History size={13} /> Versions
                     </button>
-                    <button onClick={() => showToast('Download started!')}
-                        className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 shadow-sm hover:shadow transition-all">
-                        <Download size={14} /> PDF
+                    <button onClick={downloadPDF} disabled={isExporting === 'pdf'}
+                        className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 shadow-sm hover:shadow transition-all disabled:opacity-70">
+                        {isExporting === 'pdf' ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                        PDF
                     </button>
-                    <button onClick={() => showToast('DOCX export coming soon!')}
-                        className="px-3 py-2 text-xs font-medium text-gray-600 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors">
+                    <button onClick={downloadDOCX} disabled={isExporting === 'docx'}
+                        className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-600 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors disabled:opacity-50">
+                        {isExporting === 'docx' ? <Loader2 size={13} className="animate-spin" /> : null}
                         DOCX
                     </button>
                     <button onClick={() => { navigator.clipboard?.writeText('https://placementpro.app/resume/alex-johnson'); showToast('Resume link copied!'); }}
@@ -327,7 +576,7 @@ const ResumeBuilder = () => {
                     {/* Preview Area */}
                     <div className="flex-1 overflow-y-auto flex justify-center p-6">
                         <div className="w-full max-w-[420px] relative">
-                            <LivePreview resume={resume} templateId={resume.template} />
+                            <LivePreview resume={resume} templateId={resume.template} previewRef={resumeRef} />
                         </div>
                     </div>
                 </div>

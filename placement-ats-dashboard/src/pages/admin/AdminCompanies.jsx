@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
     Building2, Search, Plus, Briefcase, MapPin,
-    CheckCircle, XCircle, Loader2
+    CheckCircle, XCircle, Loader2, Edit3
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import api from '../../services/api';
 
 const BACKEND = 'http://localhost:8000';
@@ -56,33 +57,33 @@ const AdminCompanies = () => {
     );
 
     return (
-        <div className="p-6 md:p-8 space-y-6 animate-fade-in font-sans">
+        <div className="p-6 md:p-8 space-y-6 animate-fade-in font-sans transition-colors duration-300">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Companies</h1>
-                    <p className="text-gray-500 text-sm mt-0.5">All companies with active job listings</p>
+                    <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Companies</h1>
+                    <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">All companies with active job listings</p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2 shadow-sm w-full md:w-56">
-                        <Search size={16} className="text-gray-400" />
+                    <div className="flex items-center gap-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 shadow-sm w-full md:w-56 transition-all">
+                        <Search size={16} className="text-gray-400 dark:text-gray-500" />
                         <input
                             value={search}
                             onChange={e => setSearch(e.target.value)}
                             placeholder="Search companies..."
-                            className="bg-transparent outline-none text-sm flex-1"
+                            className="bg-transparent outline-none text-sm flex-1 text-gray-700 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500"
                         />
                     </div>
-                    <button
-                        onClick={() => window.location.href = '/admin/jobs/new'}
+                    <Link
+                        to="/admin/jobs/new"
                         className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white font-semibold text-sm rounded-xl hover:bg-indigo-700 transition-colors shadow-sm"
                     >
                         <Plus size={16} /> Post Job
-                    </button>
+                    </Link>
                 </div>
             </div>
 
             {error && (
-                <div className="flex items-center gap-2 bg-red-50 border border-red-100 rounded-xl px-4 py-3 text-sm text-red-600">
+                <div className="flex items-center gap-2 bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/30 rounded-xl px-4 py-3 text-sm text-red-600 dark:text-red-400">
                     <XCircle size={15} /> {error}
                 </div>
             )}
@@ -92,16 +93,16 @@ const AdminCompanies = () => {
                     <Loader2 size={32} className="animate-spin text-indigo-400" />
                 </div>
             ) : filtered.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-24 text-gray-400">
+                <div className="flex flex-col items-center justify-center py-24 text-gray-400 dark:text-gray-600">
                     <Building2 size={48} className="mb-4 opacity-30" />
                     <p className="font-semibold text-lg">No companies found</p>
                     <p className="text-sm mt-1">Post a job with a company name to see it listed here</p>
-                    <button
-                        onClick={() => window.location.href = '/admin/jobs/new'}
+                    <Link
+                        to="/admin/jobs/new"
                         className="mt-4 px-5 py-2.5 bg-indigo-600 text-white font-semibold rounded-xl text-sm hover:bg-indigo-700 transition-colors"
                     >
                         Post First Job
-                    </button>
+                    </Link>
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -113,11 +114,11 @@ const AdminCompanies = () => {
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: i * 0.04 }}
-                                className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 hover:shadow-md transition-all"
+                                className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-5 hover:shadow-md dark:shadow-none transition-all flex flex-col"
                             >
                                 <div className="flex items-start gap-4 mb-4">
                                     {/* Logo or fallback initial */}
-                                    <div className="w-14 h-14 rounded-xl border border-gray-100 bg-gray-50 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-sm">
+                                    <div className="w-14 h-14 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-sm">
                                         {logoUrl ? (
                                             <img
                                                 src={logoUrl}
@@ -127,15 +128,24 @@ const AdminCompanies = () => {
                                             />
                                         ) : null}
                                         <span
-                                            className={`w-full h-full bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-xl ${logoUrl ? 'hidden' : 'flex'}`}
+                                            className={`w-full h-full bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold text-xl ${logoUrl ? 'hidden' : 'flex'}`}
                                         >
                                             {company.name.charAt(0).toUpperCase()}
                                         </span>
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <h3 className="font-bold text-gray-900 truncate">{company.name}</h3>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <h3 className="font-bold text-gray-900 dark:text-white truncate">{company.name}</h3>
+                                            <Link 
+                                                to={`/admin/jobs/${company.jobs[0]?.id}/edit`}
+                                                className="p-1.5 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg transition-colors"
+                                                title="Edit Company Details"
+                                            >
+                                                <Edit3 size={14} />
+                                            </Link>
+                                        </div>
                                         {company.location && (
-                                            <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
+                                            <p className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1 mt-0.5">
                                                 <MapPin size={11} /> {company.location}
                                             </p>
                                         )}
@@ -143,24 +153,21 @@ const AdminCompanies = () => {
                                 </div>
 
                                 <div className="flex items-center gap-2 mb-4">
-                                    <span className="flex items-center gap-1 text-xs font-semibold bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-full">
+                                    <span className="flex items-center gap-1 text-xs font-semibold bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 px-2.5 py-1 rounded-full">
                                         <Briefcase size={11} /> {company.jobs.length} Job{company.jobs.length !== 1 ? 's' : ''}
                                     </span>
-                                    <span className="flex items-center gap-1 text-xs font-semibold bg-green-50 text-green-600 px-2.5 py-1 rounded-full">
+                                    <span className="flex items-center gap-1 text-xs font-semibold bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 px-2.5 py-1 rounded-full">
                                         <CheckCircle size={11} /> Active
                                     </span>
                                 </div>
 
-                                <div className="space-y-1.5">
-                                    {company.jobs.slice(0, 3).map(job => (
-                                        <div key={job.id} className="flex items-center justify-between text-xs text-gray-600 bg-gray-50 rounded-lg px-3 py-2">
-                                            <span className="truncate font-medium">{job.title}</span>
-                                            <span className="text-gray-400 ml-2 shrink-0">{job.salary || job.location}</span>
-                                        </div>
-                                    ))}
-                                    {company.jobs.length > 3 && (
-                                        <p className="text-xs text-indigo-500 font-semibold text-center pt-1">+{company.jobs.length - 3} more</p>
-                                    )}
+                                <div className="mt-auto pt-4 border-t border-gray-50 dark:border-gray-800 flex gap-2">
+                                    <Link 
+                                        to={`/admin/jobs?search=${encodeURIComponent(company.name)}`}
+                                        className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 rounded-xl transition-colors"
+                                    >
+                                        Manage Jobs
+                                    </Link>
                                 </div>
                             </motion.div>
                         );

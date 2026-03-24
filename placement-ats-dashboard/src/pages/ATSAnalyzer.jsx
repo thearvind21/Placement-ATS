@@ -69,7 +69,31 @@ const ATSAnalyzer = () => {
         { name: 'Gap', value: 100 - result.score }
     ] : [];
 
-    const COLORS = ['#4F46E5', '#E5E7EB'];
+    const getFeedback = (score) => {
+        if (score >= 85) return { 
+            message: "Excellent Match! Your profile is highly compatible with this role.", 
+            color: "text-green-600",
+            chartColor: "#10B981"
+        };
+        if (score >= 60) return { 
+            message: "Good Match! You have a strong chance of being shortlisted.", 
+            color: "text-indigo-600",
+            chartColor: "#4F46E5"
+        };
+        if (score >= 30) return { 
+            message: "Fair Match. Consider adding more keywords from the job description.", 
+            color: "text-amber-600", 
+            chartColor: "#F59E0B"
+        };
+        return { 
+            message: "Low Match. This resume needs significant optimization for this role.", 
+            color: "text-red-600",
+            chartColor: "#EF4444"
+        };
+    };
+
+    const feedback = result ? getFeedback(result.score) : null;
+    const COLORS = [feedback?.chartColor || '#4F46E5', '#E5E7EB'];
 
     return (
         <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
@@ -165,11 +189,12 @@ const ATSAnalyzer = () => {
                                     </PieChart>
                                 </ResponsiveContainer>
                                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-                                    <span className="text-3xl font-bold text-indigo-600">{result.score}%</span>
+                                    <span className={`text-3xl font-bold ${feedback.color}`}>{result.score}%</span>
                                 </div>
                             </div>
-                            <p className="text-sm text-gray-500 mt-2 text-center">Good Match! You have a high chance.</p>
+                            <p className="text-xs font-semibold text-gray-500 mt-2 px-4 text-center leading-relaxed">{feedback.message}</p>
                         </div>
+
 
                         {/* Keywords Analysis */}
                         <div className="md:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-6">

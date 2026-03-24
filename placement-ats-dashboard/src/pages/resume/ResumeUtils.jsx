@@ -23,6 +23,7 @@ export const TEMPLATES = [
     { id: 'corporate', name: 'Corporate', accent: '#1e40af', font: "'Georgia', serif" },
     { id: 'minimal', name: 'Minimal', accent: '#374151', font: "'Inter', sans-serif" },
     { id: 'creative', name: 'Creative', accent: '#7c3aed', font: "'Inter', sans-serif" },
+    { id: 'ats_pro', name: 'ATS Pro (Image Format)', accent: '#2563eb', font: "'Georgia', serif" },
 ];
 
 // ─── Initial Resume Data ─────────────────────────────────────

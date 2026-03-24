@@ -7,10 +7,12 @@
 *.ntvs*
 *.njsproj
 *.sln
+.history/
 
 # OS Files
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # Logs
 *.log
@@ -24,10 +26,13 @@ lerna-debug.log*
 node_modules/
 dist/
 dist-ssr/
+build/
 .env
 .env.local
 .env.*.local
 .eslintcache
+.stylelintcache
+*.tsbuildinfo
 
 # Python / Backend
 __pycache__/
@@ -39,7 +44,17 @@ env/
 db.sqlite3
 media/
 *.db
+static_root/
+static/
 
 # Temp / Generated Files in Project
 backend/ai_test_output.txt
 backend/dollar_search.txt
+*.tmp
+*.temp
+error.txt
+
+# Package Manager
+package-lock.json (if opting for yarn/pnpm)
+yarn.lock
+pnpm-lock.yaml

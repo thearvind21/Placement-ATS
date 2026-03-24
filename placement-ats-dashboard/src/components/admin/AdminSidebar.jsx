@@ -7,7 +7,10 @@ import {
 import { motion } from 'framer-motion';
 import clsx from 'clsx';
 
+import { useTheme } from "../../context/ThemeContext";
+
 const AdminSidebar = ({ isOpen, toggleSidebar }) => {
+    const { theme } = useTheme();
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -34,8 +37,14 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
             initial={{ width: isOpen ? 260 : 78 }}
             animate={{ width: isOpen ? 260 : 78 }}
             transition={{ duration: 0.3, type: 'spring', stiffness: 100 }}
-            className="h-screen bg-gradient-to-b from-gray-900 via-gray-900 to-slate-900 border-r border-gray-800/50 flex flex-col shadow-2xl relative z-20 text-white flex-shrink-0"
+            className={clsx(
+                "h-screen border-r flex flex-col shadow-2xl relative z-20 transition-colors duration-300 flex-shrink-0",
+                theme === 'dark' 
+                    ? "bg-gray-900 border-gray-800 text-white" 
+                    : "bg-white border-gray-100 text-gray-800"
+            )}
         >
+
             {/* Logo */}
             <div className="h-[72px] flex items-center justify-center border-b border-gray-800/50 px-4">
                 <div className="flex items-center gap-3">
@@ -86,7 +95,9 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
                                 "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group relative",
                                 isActive
                                     ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-medium shadow-lg shadow-indigo-900/40"
-                                    : "text-gray-400 hover:bg-white/5 hover:text-white"
+                                    : theme === 'dark' 
+                                        ? "text-gray-400 hover:bg-white/5 hover:text-white"
+                                        : "text-gray-500 hover:bg-gray-50 hover:text-indigo-600"
                             )}
                         >
                             <item.icon
@@ -116,8 +127,15 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
             </nav>
 
             {/* Admin Profile Footer */}
-            <div className="p-3 border-t border-gray-800/50">
-                <div className={`flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 ${!isOpen && 'justify-center'}`}>
+            <div className={clsx(
+                "p-3 border-t transition-colors",
+                theme === 'dark' ? "border-gray-800/50" : "border-gray-100"
+            )}>
+                <div className={clsx(
+                    "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors",
+                    theme === 'dark' ? "bg-white/5" : "bg-gray-50",
+                    !isOpen && 'justify-center'
+                )}>
                     <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-violet-500 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
                         A
                     </div>
@@ -127,7 +145,10 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
                             animate={{ opacity: 1 }}
                             className="flex-1 min-w-0"
                         >
-                            <p className="text-sm font-semibold text-gray-200 truncate">Admin User</p>
+                            <p className={clsx(
+                                "text-sm font-semibold truncate",
+                                theme === 'dark' ? "text-gray-200" : "text-gray-800"
+                            )}>Admin User</p>
                             <p className="text-[11px] text-gray-500 truncate">admin@placement.edu</p>
                         </motion.div>
                     )}

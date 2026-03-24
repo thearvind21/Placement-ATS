@@ -1,4 +1,4 @@
-import { MapPin, Clock, DollarSign, Bookmark, Users } from 'lucide-react';
+import { MapPin, Clock, IndianRupee, Bookmark, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const JobCard = ({ job }) => {

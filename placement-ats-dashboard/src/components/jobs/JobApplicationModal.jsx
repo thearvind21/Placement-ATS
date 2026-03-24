@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-    X, MapPin, Building, DollarSign, Briefcase, Clock,
+    X, MapPin, Building, IndianRupee, Briefcase, Clock,
     User, Mail, Phone, Linkedin, Upload, FileText, Trash2,
     CheckCircle, AlertCircle, ChevronRight, ChevronLeft,
     Sparkles, Send, PartyPopper, ExternalLink, Save, Eye
@@ -109,7 +109,7 @@ const JobSummaryCard = ({ job }) => (
                         <MapPin size={12} /> {job.location}
                     </span>
                     <span className="flex items-center gap-1 text-xs text-green-600 font-semibold bg-green-50 px-2.5 py-1 rounded-lg border border-green-100">
-                        <DollarSign size={12} /> {job.salary}
+                        <IndianRupee size={12} /> {job.salary}
                     </span>
                     <span className="flex items-center gap-1 text-xs text-indigo-600 font-semibold bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-100">
                         <Briefcase size={12} /> {job.type}

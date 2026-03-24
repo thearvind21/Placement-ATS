@@ -109,18 +109,31 @@ class AdminApplicationsView(APIView):
         return Response(data)
 
 
+from rest_framework.parsers import MultiPartParser, FormParser
+
 class AdminApplicationUpdateView(APIView):
     permission_classes = [permissions.IsAuthenticated, IsAdminUser]
+    parser_classes = [MultiPartParser, FormParser]
 
     def patch(self, request, pk):
         try:
             app = JobApplication.objects.get(id=pk)
+            
+            # Handle Status Change
             new_status = request.data.get('status')
-            if new_status not in dict(JobApplication.STATUS_CHOICES):
-                return Response({"error": "Invalid status"}, status=status.HTTP_400_BAD_REQUEST)
-            app.status = new_status
+            if new_status:
+                if new_status not in dict(JobApplication.STATUS_CHOICES):
+                    return Response({"error": "Invalid status"}, status=status.HTTP_400_BAD_REQUEST)
+                app.status = new_status
+            
+            # Handle Offer Letter Upload
+            if 'offer_letter' in request.FILES:
+                app.offer_letter = request.FILES['offer_letter']
+            
             app.save()
-            return Response({"id": app.id, "status": app.status})
+            
+            # Return full serialized data to keep UI in sync
+            return Response(JobApplicationSerializer(app, context={'request': request}).data)
         except JobApplication.DoesNotExist:
             return Response({"error": "Application not found"}, status=status.HTTP_404_NOT_FOUND)
 

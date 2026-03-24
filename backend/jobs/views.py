@@ -1,3 +1,4 @@
+from django.db.models import Q
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -5,9 +6,20 @@ from .models import Job, JobApplication
 from .serializers import JobSerializer, JobApplicationSerializer
 
 class JobListView(generics.ListAPIView):
-    queryset = Job.objects.filter(is_active=True).order_by('-posted_at')
     serializer_class = JobSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        queryset = Job.objects.filter(is_active=True).order_by('-posted_at')
+        q = self.request.query_params.get('q', None)
+        if q:
+            queryset = queryset.filter(
+                Q(title__icontains=q) |
+                Q(company_name__icontains=q) |
+                Q(description__icontains=q) |
+                Q(requirements__icontains=q)
+            )
+        return queryset
 
 class JobApplyView(APIView):
     permission_classes = [permissions.IsAuthenticated]

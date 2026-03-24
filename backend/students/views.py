@@ -31,7 +31,7 @@ class StudentDashboardView(APIView):
         recent_applications = []
         for app in applications.order_by('-applied_at')[:4]:
             recent_applications.append({
-                "company": "Company", # Placeholder until Job model has company name
+                "company": app.job.company_name,
                 "role": app.job.title,
                 "date": app.applied_at.strftime("%b %d"),
                 "status": app.status
@@ -51,4 +51,4 @@ class StudentApplicationsView(APIView):
     def get(self, request):
         applications = JobApplication.objects.filter(student=request.user)
         from jobs.serializers import JobApplicationSerializer
-        return Response(JobApplicationSerializer(applications, many=True).data)
+        return Response(JobApplicationSerializer(applications, many=True, context={'request': request}).data)

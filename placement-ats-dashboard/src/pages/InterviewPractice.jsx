@@ -168,26 +168,26 @@ const InterviewPractice = () => {
     };
 
     if (loading) {
-        return <div className="min-h-screen flex items-center justify-center bg-gray-50/30 font-sans"><Loader2 className="animate-spin text-blue-600 mb-4" size={40} /></div>;
+        return <div className="min-h-screen flex items-center justify-center bg-gray-50/30 dark:bg-gray-950 font-sans transition-colors"><Loader2 className="animate-spin text-blue-600 mb-4" size={40} /></div>;
     }
 
     const totalQuestions = apiQuestions.length;
     const currentQuestionText = apiQuestions[currentQ]?.question_text || 'Loading...';
 
     return (
-        <div className="min-h-screen bg-gray-50/30 p-6 md:p-8 font-sans">
+        <div className="min-h-screen bg-gray-50/30 dark:bg-black/20 p-6 md:p-8 font-sans transition-colors duration-300">
 
             {/* ── Page Header ── */}
             <div className="mb-6">
-                <button onClick={handleEnd} className="flex items-center gap-1.5 text-sm font-medium text-gray-400 hover:text-gray-600 transition-colors mb-3">
+                <button onClick={handleEnd} className="flex items-center gap-1.5 text-sm font-medium text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors mb-3">
                     <ArrowLeft size={16} /> Back to Mock Interviews
                 </button>
-                <h1 className="text-2xl font-bold text-gray-900 mb-1">{meta.title} Practice</h1>
-                <p className="text-gray-500 font-medium text-sm">Practice real interview questions to improve your skills.</p>
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">{meta.title} Practice</h1>
+                <p className="text-gray-500 dark:text-gray-400 font-medium text-sm">Practice real interview questions to improve your skills.</p>
             </div>
 
             {/* ── Top Info Bar ── */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 mb-6">
+            <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-4 mb-6 transition-colors">
                 <div className="flex flex-wrap items-center gap-4 md:gap-6">
                     {/* Category */}
                     <div className="flex items-center gap-2.5">
@@ -195,41 +195,41 @@ const InterviewPractice = () => {
                             <CategoryIcon size={18} />
                         </div>
                         <div>
-                            <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block">Category</span>
-                            <span className="text-sm font-bold text-gray-800">{meta.title}</span>
+                            <span className="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider block">Category</span>
+                            <span className="text-sm font-bold text-gray-800 dark:text-white">{meta.title}</span>
                         </div>
                     </div>
 
-                    <div className="w-px h-10 bg-gray-100 hidden md:block" />
+                    <div className="w-px h-10 bg-gray-100 dark:bg-gray-800 hidden md:block" />
 
                     {/* Difficulty */}
                     <div>
-                        <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block">Difficulty</span>
-                        <span className="text-sm font-bold text-blue-600">{difficultyParam}</span>
+                        <span className="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider block">Difficulty</span>
+                        <span className="text-sm font-bold text-blue-600 dark:text-blue-400">{difficultyParam}</span>
                     </div>
 
-                    <div className="w-px h-10 bg-gray-100 hidden md:block" />
+                    <div className="w-px h-10 bg-gray-100 dark:bg-gray-800 hidden md:block" />
 
                     {/* Timer */}
                     <div className="flex items-center gap-2">
                         <Clock size={18} className={`${timeLeft < 60 ? 'text-red-500' : 'text-blue-500'}`} />
                         <div>
-                            <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block">Time Remaining</span>
-                            <span className={`font-mono font-bold text-lg ${timeLeft < 60 ? 'text-red-600' : 'text-gray-800'}`}>{formatTime(timeLeft)}</span>
+                            <span className="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider block">Time Remaining</span>
+                            <span className={`font-mono font-bold text-lg ${timeLeft < 60 ? 'text-red-600' : 'text-gray-800 dark:text-gray-200'}`}>{formatTime(timeLeft)}</span>
                         </div>
                     </div>
 
-                    <div className="w-px h-10 bg-gray-100 hidden md:block" />
+                    <div className="w-px h-10 bg-gray-100 dark:bg-gray-800 hidden md:block" />
 
                     {/* Question Counter */}
                     <div>
-                        <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block">Progress</span>
-                        <span className="text-sm font-bold text-gray-800">Question {currentQ + 1} <span className="text-gray-400 font-medium">of {totalQuestions}</span></span>
+                        <span className="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider block">Progress</span>
+                        <span className="text-sm font-bold text-gray-800 dark:text-white">Question {currentQ + 1} <span className="text-gray-400 dark:text-gray-500 font-medium">of {totalQuestions}</span></span>
                     </div>
 
                     {/* Progress bar */}
                     <div className="flex-1 hidden lg:block">
-                        <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                        <div className="h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                             <motion.div
                                 animate={{ width: `${((answeredSet.size) / totalQuestions) * 100}%` }}
                                 className={`h-full bg-gradient-to-r ${meta.gradient} rounded-full`}
@@ -252,17 +252,17 @@ const InterviewPractice = () => {
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.25 }}
-                        className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden"
+                        className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden transition-colors"
                     >
                         <div className={`bg-gradient-to-r ${meta.gradient} px-6 py-3`}>
                             <span className="text-xs font-bold text-white/80 uppercase tracking-wider">Practice Question</span>
                         </div>
                         <div className="p-6 md:p-8">
                             <div className="flex items-start gap-4">
-                                <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold flex-shrink-0">
+                                <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center text-sm font-bold flex-shrink-0">
                                     Q{currentQ + 1}
                                 </div>
-                                <p className="text-base md:text-lg font-semibold text-gray-800 leading-relaxed">
+                                <p className="text-base md:text-lg font-semibold text-gray-800 dark:text-gray-200 leading-relaxed">
                                     {currentQuestionText}
                                 </p>
                             </div>
@@ -270,21 +270,21 @@ const InterviewPractice = () => {
                     </motion.div>
 
                     {/* Answer Section */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-                        <label className="text-sm font-bold text-gray-700 block mb-3">Your Answer</label>
+                    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-6 transition-colors">
+                        <label className="text-sm font-bold text-gray-700 dark:text-gray-300 block mb-3">Your Answer</label>
                         <div className="relative">
                             <textarea
                                 value={answer}
                                 onChange={e => setAnswer(e.target.value)}
                                 placeholder="Write your answer here..."
                                 rows={8}
-                                className="w-full border border-gray-200 rounded-xl px-4 py-3 pr-12 text-sm text-gray-700 placeholder-gray-400 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 transition-all resize-none"
+                                className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 pr-12 text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/30 transition-all resize-none"
                             />
                             <button
                                 onClick={() => setIsRecording(!isRecording)}
                                 className={`absolute right-3 top-3 p-2 rounded-lg transition-all ${isRecording
-                                    ? 'bg-red-50 text-red-500 border border-red-200'
-                                    : 'text-gray-400 hover:text-blue-500 hover:bg-blue-50'
+                                    ? 'bg-red-50 dark:bg-red-900/20 text-red-500 border border-red-200 dark:border-red-900/30'
+                                    : 'text-gray-400 dark:text-gray-500 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20'
                                     }`}
                                 title={isRecording ? 'Stop recording' : 'Voice input'}
                             >
@@ -303,12 +303,12 @@ const InterviewPractice = () => {
                         )}
                         
                         {feedback && (
-                            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 p-4 rounded-xl bg-blue-50 border border-blue-200">
-                                <h4 className="flex items-center gap-2 text-sm font-bold text-blue-800 mb-2 mt-0"><Lightbulb size={16} /> AI Feedback Summary</h4>
+                            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 p-4 rounded-xl bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-900/30 transition-colors">
+                                <h4 className="flex items-center gap-2 text-sm font-bold text-blue-800 dark:text-blue-300 mb-2 mt-0"><Lightbulb size={16} /> AI Feedback Summary</h4>
                                 <div className="flex items-center gap-2 mb-2">
-                                    <span className="text-xs font-bold bg-blue-200 text-blue-800 px-2 py-1 rounded">Score: {feedback.score}/10</span>
+                                    <span className="text-xs font-bold bg-blue-200 dark:bg-blue-800 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">Score: {feedback.score}/10</span>
                                 </div>
-                                <p className="text-sm text-blue-800 whitespace-pre-line">{feedback.feedback}</p>
+                                <p className="text-sm text-blue-800 dark:text-blue-400 whitespace-pre-line">{feedback.feedback}</p>
                             </motion.div>
                         )}
 
@@ -318,7 +318,7 @@ const InterviewPractice = () => {
                             <button
                                 onClick={handleSubmit}
                                 disabled={!answer.trim() || submitted || evaluating}
-                                className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold text-sm hover:shadow-lg hover:shadow-blue-200 transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold text-sm hover:shadow-lg hover:shadow-blue-200 dark:hover:shadow-none transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                                 {evaluating ? <><Loader2 size={15} className="animate-spin" /> Evaluating...</> : <><CheckCircle size={15} /> {submitted ? 'Submitted ✓' : 'Submit Answer'}</>}
                             </button>
@@ -327,7 +327,7 @@ const InterviewPractice = () => {
                             <button
                                 onClick={handleNext}
                                 disabled={currentQ >= totalQuestions - 1}
-                                className="flex items-center gap-2 px-5 py-2.5 bg-gray-100 text-gray-700 rounded-xl font-semibold text-sm hover:bg-gray-200 transition-colors disabled:opacity-40"
+                                className="flex items-center gap-2 px-5 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl font-semibold text-sm hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors disabled:opacity-40"
                             >
                                 Next Question <ChevronRight size={15} />
                             </button>
@@ -336,7 +336,7 @@ const InterviewPractice = () => {
                             <button
                                 onClick={handleSkip}
                                 disabled={currentQ >= totalQuestions - 1}
-                                className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 text-gray-500 rounded-xl font-semibold text-sm hover:bg-gray-50 transition-colors disabled:opacity-40"
+                                className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 rounded-xl font-semibold text-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors disabled:opacity-40"
                             >
                                 <SkipForward size={14} /> Skip Question
                             </button>
@@ -344,7 +344,7 @@ const InterviewPractice = () => {
                             {/* End Practice */}
                             <button
                                 onClick={handleEnd}
-                                className="flex items-center gap-2 px-4 py-2.5 border border-red-200 text-red-500 rounded-xl font-semibold text-sm hover:bg-red-50 transition-colors ml-auto"
+                                className="flex items-center gap-2 px-4 py-2.5 border border-red-200 dark:border-red-900/30 text-red-500 dark:text-red-400 rounded-xl font-semibold text-sm hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors ml-auto"
                             >
                                 <XOctagon size={14} /> End Practice
                             </button>
@@ -356,10 +356,10 @@ const InterviewPractice = () => {
                 <div className="w-full lg:w-[300px] flex-shrink-0 space-y-6 lg:sticky lg:top-6 lg:self-start">
 
                     {/* Progress Tracker */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-                        <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
+                    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden transition-colors">
+                        <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center gap-2">
                             <Layers size={16} className="text-blue-500" />
-                            <h3 className="font-bold text-gray-800 text-sm">Progress Tracker</h3>
+                            <h3 className="font-bold text-gray-800 dark:text-gray-200 text-sm">Progress Tracker</h3>
                         </div>
                         <div className="p-4 space-y-1.5">
                             {apiQuestions.map((_, idx) => {
@@ -372,10 +372,10 @@ const InterviewPractice = () => {
                                         onClick={() => handleGoToQuestion(idx)}
                                         className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left
                                             ${isCurrent
-                                                ? 'bg-blue-50 text-blue-700 border border-blue-200 shadow-sm'
+                                                ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-900/30 shadow-sm'
                                                 : isAnswered
-                                                    ? 'bg-green-50 text-green-700 border border-green-100'
-                                                    : 'text-gray-500 hover:bg-gray-50 border border-transparent'
+                                                    ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-100 dark:border-green-900/30'
+                                                    : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 border border-transparent'
                                             }`}
                                     >
                                         <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0
@@ -383,13 +383,13 @@ const InterviewPractice = () => {
                                                 ? 'bg-blue-600 text-white'
                                                 : isAnswered
                                                     ? 'bg-green-500 text-white'
-                                                    : 'bg-gray-100 text-gray-400'
+                                                    : 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-600'
                                             }`}>
                                             {isAnswered ? <CheckCircle size={14} /> : idx + 1}
                                         </div>
                                         <span>Question {idx + 1}</span>
                                         {isCurrent && (
-                                            <span className="ml-auto text-[10px] font-bold text-blue-500 uppercase tracking-wider">Current</span>
+                                            <span className="ml-auto text-[10px] font-bold text-blue-500 dark:text-blue-400 uppercase tracking-wider">Current</span>
                                         )}
                                     </button>
                                 );
@@ -398,18 +398,18 @@ const InterviewPractice = () => {
                     </div>
 
                     {/* AI Tips */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-                        <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
+                    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden transition-colors">
+                        <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center gap-2">
                             <Lightbulb size={16} className="text-amber-500" />
-                            <h3 className="font-bold text-gray-800 text-sm">Interview Tips</h3>
+                            <h3 className="font-bold text-gray-800 dark:text-gray-200 text-sm">Interview Tips</h3>
                         </div>
                         <div className="p-5 space-y-3">
                             {tips.map((tip, i) => (
                                 <div key={i} className="flex items-start gap-2.5">
-                                    <div className="w-5 h-5 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <div className="w-5 h-5 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-500 dark:text-blue-400 flex items-center justify-center flex-shrink-0 mt-0.5">
                                         <CheckCircle size={12} />
                                     </div>
-                                    <span className="text-sm text-gray-600 leading-relaxed">{tip}</span>
+                                    <span className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{tip}</span>
                                 </div>
                             ))}
                         </div>

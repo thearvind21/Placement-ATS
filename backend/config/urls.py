@@ -12,6 +12,7 @@ urlpatterns = [
     path('api/ats/', include('ats_engine.urls')),
     path('api/mock-interviews/', include('mock_interview.urls')),
     path('api/admin/', include('admin_panel.urls')),
+    path('api/notifications/', include('notifications.urls')),
 ]
 
 if settings.DEBUG:

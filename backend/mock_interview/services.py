@@ -17,7 +17,7 @@ else:
     logger.warning("GEMINI_API_KEY not found in settings. AI features will use fallbacks.")
 
 # Use the 2026 standard high-speed model
-MODEL_NAME = 'gemini-2.0-flash'
+MODEL_NAME = 'gemini-2.5-flash'
 
 def get_fallback_questions(role_name, difficulty):
     """Returns realistic fallback offline questions mapped to the category."""

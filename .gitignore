@@ -22,12 +22,16 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# Node.js / Frontend
+# Node.js / Frontend / Backend
 node_modules/
+**/node_modules/
 dist/
+**/dist/
 dist-ssr/
 build/
+**/build/
 .env
+**/.env
 .env.local
 .env.*.local
 .eslintcache
@@ -36,16 +40,24 @@ build/
 
 # Python / Backend
 __pycache__/
+**/__pycache__/
 *.py[cod]
 *$py.class
 venv/
 env/
 .venv/
+**/venv/
+**/env/
+**/.venv/
 db.sqlite3
+**/db.sqlite3
 media/
+**/media/
 *.db
 static_root/
+**/static_root/
 static/
+**/static/
 
 # Temp / Generated Files in Project
 backend/ai_test_output.txt
@@ -55,6 +67,6 @@ backend/dollar_search.txt
 error.txt
 
 # Package Manager
-package-lock.json (if opting for yarn/pnpm)
 yarn.lock
 pnpm-lock.yaml
+# package-lock.json # I'll comment this out as it's usually good to keep for npm projects.
